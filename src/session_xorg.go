@@ -46,6 +46,10 @@ func (x *xorgSession) startCarrier() {
 	logPrint("Starting Xorg")
 
 	xorgArgs := []string{"vt" + x.conf.strTTY(), x.auth.usr().getenv(envDisplay)}
+
+	// set auth in xorg args
+	xorgArgs = append(xorgArgs, "-auth", x.auth.usr().getenv(envXauthority))
+
 	if x.allowRootlessX() {
 		xorgArgs = append(xorgArgs, "-keeptty")
 	}
@@ -73,7 +77,9 @@ func (x *xorgSession) startCarrier() {
 		x.xorg.Env = os.Environ()
 	}
 
-	x.xorg.Start()
+	if err := x.xorg.Start(); err != nil {
+		handleErr(err)
+	}
 	if x.xorg.Process == nil {
 		handleStrErr("Xorg is not running")
 	}
