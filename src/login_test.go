@@ -27,7 +27,7 @@ func TestHandleLoginRetriesInfinite(t *testing.T) {
 	c := &config{Autologin: true, AutologinSession: "/dev/null", AutologinMaxRetry: -1}
 
 	for i := 0; i < 5; i++ {
-		err := handleLoginRetries(c, r)
+		err := handleLoginRetries(c, r, false)
 		if err != nil {
 			t.Error("TestHandleLoginRetriesInfinite: No error from handleLoginRetries was expected")
 		}
@@ -41,7 +41,7 @@ func TestHandleLoginRetriesNoRetry(t *testing.T) {
 	c := &config{Autologin: true, AutologinSession: "/dev/null", AutologinMaxRetry: 0, AutologinRtryPeriod: 1}
 
 	for i := 0; i < 5; i++ {
-		err := handleLoginRetries(c, r)
+		err := handleLoginRetries(c, r, false)
 		if err != nil {
 			break
 		}
@@ -58,7 +58,7 @@ func TestHandleLoginRetries2Retries(t *testing.T) {
 	c := &config{Autologin: true, AutologinSession: "/dev/null", AutologinMaxRetry: 2}
 
 	for i := 0; i < 5; i++ {
-		err := handleLoginRetries(c, r)
+		err := handleLoginRetries(c, r, false)
 		if err != nil {
 			break
 		}

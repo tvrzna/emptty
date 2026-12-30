@@ -29,21 +29,26 @@ const (
 )
 
 type authBase struct {
-	command string
+	command     string
+	interactive bool
 }
 
 func (a *authBase) getCommand() string {
 	return a.command
 }
 
+func (a *authBase) wasInteractive() bool {
+	return a.interactive
+}
+
 // Performs input selection user. If saving last user is enabled (PerTty/Global), user is read from defined path and used as predefined value.
-func (a *authBase) selectUser(c *config) (string, error) {
+func (a *authBase) selectUser(c *config) (string, bool, error) {
 	if c.DefaultUser != "" {
 		if !c.HideEnterLogin {
 			hostname, _ := os.Hostname()
 			fmt.Printf("%s%s login: %s\n", c.GetIndentString(), hostname, c.DefaultUser)
 		}
-		return c.DefaultUser, nil
+		return c.DefaultUser, false, nil
 	}
 
 	lastUser := a.getLastSelectedUser(c)
@@ -57,19 +62,19 @@ func (a *authBase) selectUser(c *config) (string, error) {
 	}
 	input, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil {
-		return "", err
+		return "", true, err
 	}
 	username := input[:len(input)-1]
 
 	if c.AllowCommands && shouldProcessCommand(username, c) {
 		a.command = formatCommand(username)
-		return "", nil
+		return "", true, nil
 	}
 
 	if lastUser != "" && username == "" {
 		username = lastUser
 	}
-	return username, nil
+	return username, true, nil
 }
 
 // Gets last selected user with respect to configuration.

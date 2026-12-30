@@ -43,7 +43,8 @@ func auth(conf *config) *pamHandle {
 //
 // If autologin is enabled, it behaves as user has been authorized.
 func (h *pamHandle) authUser(conf *config) {
-	username, err := h.selectUser(conf)
+	username, interactive, err := h.selectUser(conf)
+	h.interactive = interactive
 	handleErr(err)
 	if h.command != "" {
 		return
@@ -59,6 +60,7 @@ func (h *pamHandle) authUser(conf *config) {
 			if !conf.HideEnterPassword {
 				fmt.Print(conf.GetIndentString() + "Password: ")
 			}
+			h.interactive = true
 			return readPassword()
 		case pam.PromptEchoOn:
 			return "", nil

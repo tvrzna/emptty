@@ -20,6 +20,7 @@ type authHandle interface {
 	defineSpecificEnvVariables()
 	openAuthSession(string) error
 	getCommand() string
+	wasInteractive() bool
 }
 
 // Login into graphical environment
@@ -29,7 +30,7 @@ func login(conf *config, h *sessionHandle) string {
 		return h.auth.getCommand()
 	}
 
-	if err := handleLoginRetries(conf, &DefaultLoginRetryPathProvider{}); err != nil {
+	if err := handleLoginRetries(conf, &DefaultLoginRetryPathProvider{}, h.auth.wasInteractive()); err != nil {
 		h.auth.closeAuth()
 		handleStrErr("Exceeded maximum number of allowed login retries in short period.")
 		return ""
@@ -98,9 +99,9 @@ func runDisplayScript(scriptPath string) {
 }
 
 // Handles keeping information about last login with retry.
-func handleLoginRetries(conf *config, retryProvider LoginRetryPathProvider) (result error) {
-	// infinite allowed retries, return to avoid writing into file
-	if conf.AutologinMaxRetry < 0 {
+func handleLoginRetries(conf *config, retryProvider LoginRetryPathProvider, wasInteractive bool) (result error) {
+	// interactive login retries or infinite retries will return to avoid writing into file
+	if wasInteractive || conf.AutologinMaxRetry < 0 {
 		return nil
 	}
 

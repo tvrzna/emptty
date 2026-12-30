@@ -35,7 +35,8 @@ func (n *nopamHandle) authUser(conf *config) {
 		return
 	}
 
-	username, err := n.selectUser(conf)
+	username, interactive, err := n.selectUser(conf)
+	n.interactive = interactive
 	handleErr(err)
 	if n.command != "" {
 		return
@@ -46,6 +47,7 @@ func (n *nopamHandle) authUser(conf *config) {
 	}
 	password, err := readPassword()
 	handleErr(err)
+	n.interactive = true
 
 	if n.authPassword(username, password) {
 		n.saveLastSelectedUser(conf, username)
